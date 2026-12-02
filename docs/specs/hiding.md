@@ -27,7 +27,9 @@ visibility, and keeps the text of hidden actions invisible; the key itself keeps
   an empty text, a text that is not a string, or an untracked event leaves the labels as they are. The text is passed
   on to the game unchanged.
 - **HIDE-014** `removeActionEvent` stops tracking that event; `removeActionEventsByTarget` stops tracking every
-  event of that target and keeps the events of other targets.
+  event of that target and keeps the events of other targets. A call without an event id or without a target
+  changes nothing the mod tracks (events registered without a target stay tracked), and the game's function still
+  runs.
 - **HIDE-015** An event registered since the last frame makes its action count as shown this session at the next
   update, unless its owner has set its text invisible in between or removed it.
 
@@ -41,7 +43,8 @@ visibility, and keeps the text of hidden actions invisible; the key itself keeps
 - **HIDE-023** When the mod sets a visibility itself, it skips an event the game no longer has in its event list
   (`g_inputBinding.events`), a missing event id and a game without `g_inputBinding`, without an error. When the
   game keeps no such list, the visibility is set.
-- **HIDE-024** Every hide or show is applied again at the first update while no menu is open (the events of the
-  vehicle or player may not be reachable while the menu is open); while a menu stays open it waits, and after it
-  has been applied it is not applied again.
+- **HIDE-024** Every hide or show from a settings row (PAGE-013) or a ModMux switch (LIVE-003) is applied again at
+  the first update while no menu is open (the events of the vehicle or player may not be reachable while the menu
+  is open); while a menu stays open it waits, and after it has been applied it is not applied again. `f1tShowAll`
+  is applied only once, right away (CMD-004).
 - **HIDE-025** Every hide or show is saved to the settings file at once (see FILE-010).

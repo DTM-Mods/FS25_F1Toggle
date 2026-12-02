@@ -9,4 +9,5 @@ Two console commands: `f1tList` lists the entries and `f1tShowAll` shows every h
   to 7 characters, a space, the label padded to 40 characters, a space and the action name.
 - **CMD-003** `f1tList` with an empty list answers `No F1 help entries seen yet`.
 - **CMD-004** `f1tShowAll` shows every hidden action again (each event gets the visibility its owner wants back,
-  HIDE-021), writes the settings file and answers `Showing all F1 help entries again (<n> were hidden)`.
+  HIDE-021), writes the settings file and answers `Showing all F1 help entries again (<n> were hidden)`. It is
+  applied once, right away, and not again when a menu closes (unlike the switches, HIDE-024).

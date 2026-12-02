@@ -85,6 +85,11 @@ def header_from_the_first_section_header():
     check(header.text == EN["f1t_section"] == "F1 help entries", f"PAGE-004 its text is f1t_section: {header.text}")
     check([e.name for e in elements[4:]] == ["row", "row"], "PAGE-004 the rows follow the header, at the end")
     check(game.ev("frame.layout.elements[1].text") == "Controls", "PAGE-004 the page's own header keeps its text")
+    # the copy is of the first header (the two differ in their profile)
+    game.run("frame = newSettingsFrame(); frame.layout.elements[1].profile = 'first'; "
+             "frame.layout.elements[3].profile = 'second'; openPage(frame); openPage(frame)")
+    check(game.ev("modHeaders(frame)[1].profile") == "first" and len(game.ev("modHeaders(frame)")) == 1,
+          "PAGE-004 the header is a copy of the page's first section header, not of the mod's own")
     game = new_game()
     game.seen("A", "Alpha")
     game.run("frame = newSettingsFrame({noHeader = true}); openPage(frame)")
@@ -163,6 +168,15 @@ def one_row_per_entry():
     check(shown.skipAnimation is True and shown.forceEvent is False, "PAGE-010 set without animation and without callback")
     check(game.ev("frame.templateRow.elements[2].text") == "Active suspension camera",
           "PAGE-010 the game's own row keeps its title")
+    # an option without a tooltip child, or with a child that can't take a text: no tooltip, the row still comes
+    for setup in ("frame.templateRow.elements[1].elements = {}",
+                  "frame.templateRow.elements[1].elements[1].setText = false"):
+        game = new_game()
+        game.seen("A", "Alpha")
+        game.run(f"frame = newSettingsFrame(); {setup}; openPage(frame)")
+        check(titles(game) == ["Alpha"], f"PAGE-010 {setup}: the row is still added")
+        check(game.ev("modRows(frame)[1].elements[1].texts[2]") == "Shown",
+              f"PAGE-010 {setup}: the switch is still set up")
 
 
 @test

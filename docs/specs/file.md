@@ -7,7 +7,8 @@ every entry seen so far, so it can be edited by hand.
   every savegame. It is read when the script loads.
 - **FILE-002** Every `f1Toggle.action` element with a non-empty `name` is read: `hidden="true"` hides that action,
   and the entry stays in the file when it is written again. An entry without a name is skipped and the ones after it
-  are still read. A missing or unreadable file changes nothing.
+  are still read. A missing or unreadable file changes nothing. The `version` attribute is not checked, and entries
+  under a root other than `f1Toggle` are not read.
 - **FILE-003** An entry set to `hidden="true"` by hand in a file the mod wrote is hidden the next time the script
   loads.
 

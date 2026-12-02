@@ -24,7 +24,8 @@ rebuilt each time the page opens.
 - **PAGE-010** There is one row per entry, in list order (LIST-002). The row's title is the entry's label, its
   tooltip is `f1t_tooltip` with the action name, its two states are `f1t_hidden` and `f1t_shown` ("Hidden" and
   "Shown"); the switch is enabled and set to Shown unless the action is hidden, without an animation and without
-  firing its callback.
+  firing its callback. A row whose option has no first child with a `setText` function gets no tooltip and is
+  still added.
 - **PAGE-011** The header, every row and all their children get new focus ids, and each row reloads its focus
   handling, so a controller or the keyboard can reach them.
 - **PAGE-012** A copied row without its option or its title element is removed again.

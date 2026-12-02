@@ -8,7 +8,9 @@ def the_file_and_when_it_is_read():
     files.vfs[SETTINGS_PATH] = '<f1Toggle version="1"><action name="A" text="Alpha" hidden="true"/></f1Toggle>'
     game = new_game(files=files, load_map=False)
     check(game.ev("F1Toggle.hiddenActions.A") is True, "FILE-001 the file is read when the script loads")
-    check(SETTINGS_PATH == "/profile/modSettings/FS25_F1Toggle/F1Toggle.xml", "FILE-001 the path in the profile folder")
+    path = game.ev("F1Toggle:getSettingsDirectory() .. F1Toggle.SETTINGS_FILENAME")
+    check(path == "/profile/modSettings/FS25_F1Toggle/F1Toggle.xml",
+          f"FILE-001 the code's path: modSettings/FS25_F1Toggle/F1Toggle.xml in the profile folder: {path}")
     game.load_map()
     game.run("F1Toggle:deleteMap()")
     check(SETTINGS_PATH in files.vfs and len(files.vfs) == 1, "FILE-001 it is written to the same path")
@@ -39,6 +41,14 @@ def reading_entries():
     game.run("F1Toggle:saveSettings()")
     names = [a[0] for a in files.actions()]
     check(names == ["HID", "LAST", "NOFLAG", "SHOWN"], f"FILE-002 the entries stay in the file: {names}")
+    files = Files()
+    files.vfs[SETTINGS_PATH] = '<f1Toggle version="99"><action name="V" hidden="true"/></f1Toggle>'
+    check(new_game(files=files).ev("F1Toggle.hiddenActions.V") is True, "FILE-002 the version attribute is not checked")
+    files = Files()
+    files.vfs[SETTINGS_PATH] = '<other><action name="W" hidden="true"/></other>'
+    game = new_game(files=files)
+    check(game.ev("F1Toggle.hiddenActions.W") is None and game.ev("F1Toggle.actions.W") is None,
+          "FILE-002 entries under another root are not read")
     for content in (None, "<f1Toggle><action name='broken'"):
         files = Files()
         if content is not None:

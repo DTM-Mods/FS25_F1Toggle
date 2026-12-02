@@ -236,7 +236,7 @@ function InputBinding:setActionEventActive(eventId, isActive)
 end
 function InputBinding:removeActionEvent(eventId)
     rec("removeActionEvent", eventId)
-    self.events[eventId] = nil
+    if eventId ~= nil then self.events[eventId] = nil end
     return "removed"
 end
 function InputBinding:removeActionEventsByTarget(target)

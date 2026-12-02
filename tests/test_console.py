@@ -61,3 +61,20 @@ def show_all():
     check(files.writes == writes + 1 and all(h == "false" for _, _, h in files.actions()),
           f"CMD-004 the file is written with nothing hidden: {files.actions()}")
     check(game.console("f1tShowAll") == "Showing all F1 help entries again (0 were hidden)", "CMD-004 again: 0 were hidden")
+
+
+@test
+def show_all_applied_once():
+    game = new_game()
+    eid = game.seen("A", "Alpha")
+    game.hide("A")
+    game.step()  # the hide was applied: nothing waits
+    check(game.ev("next(F1Toggle.pendingActions)") is None, "CMD-004 nothing waits before f1tShowAll")
+    game.run("g_gui.visible = true")
+    game.console("f1tShowAll")
+    check(game.visible(eid) is True, "CMD-004 f1tShowAll shows the entry right away, menu open or not")
+    check(game.ev("next(F1Toggle.pendingActions)") is None, "CMD-004 f1tShowAll leaves nothing waiting for the menu")
+    # the owner hides the text behind the hook; closing the menu doesn't apply f1tShowAll again
+    game.run(f"InputBinding.f1tSetActionEventTextVisibility(g_inputBinding, {eid!r}, false); g_gui.visible = false")
+    game.step()
+    check(game.visible(eid) is False, "CMD-004 f1tShowAll is not applied again when the menu closes")

@@ -103,26 +103,44 @@ def leaving_a_savegame():
     check(game.listed() == ["A"], "PKG-011 the list still holds them")
 
 
+# The three roles as the game sets them up: a dedicated server has no g_client, a client no g_server, single player
+# both. The mod must not look at either: it sends nothing and gives the same result everywhere.
+ROLES = {
+    "server": "g_client = nil",
+    "client": "g_server = nil",
+    "single player": "",
+}
+
+
 @test
 def nothing_over_the_network():
-    for role in ("server", "client", "single player"):
-        game = new_game(modmux=True, setup=f"ROLE = {role!r}")
+    results = {}
+    for role, setup in ROLES.items():
+        game = new_game(modmux=True, setup=setup)
         a = game.seen("A", "Alpha")
-        game.seen("B", "Beta")
+        b = game.seen("B", "Beta")
         game.hide("A")
         game.run("frame = newSettingsFrame(); openPage(frame); modRows(frame)[2].elements[1]:click(BinaryOptionElement.STATE_LEFT)")
+        after_row = game.files.actions() if SETTINGS_PATH in game.files.vfs else None
         game.run("g_modMux.byId['f1Toggle.A'].set(true)")
-        game.console("f1tList")
+        listing = game.console("f1tList")
         game.console("f1tShowAll")
         game.run("g_gui.visible = true")
         game.hide("B")
         game.run("g_gui.visible = false")
         game.step()
+        visible = (game.visible(a), game.visible(b))
         game.run(f"g_inputBinding:removeActionEvent({a!r})")
         game.run("F1Toggle:deleteMap()")
         used = list(game.ev("netUsed").values())
         check(used == [], f"PKG-020 {role}: no network, mission or event access: {used}")
-        check(list(game.files.vfs) == [SETTINGS_PATH], "PKG-020 the choices are only in the player's own profile folder")
+        check(list(game.files.vfs) in ([SETTINGS_PATH], []), f"PKG-020 {role}: nothing but the player's own settings file")
+        saved = game.files.actions() if SETTINGS_PATH in game.files.vfs else None
+        results[role] = (after_row, listing, visible, saved, game.files.writes)
+    check(results["server"][0] == [("A", "Alpha", "true"), ("B", "Beta", "true")],
+          f"PKG-020 the server saves its own choices: {results['server'][0]}")
+    check(results["server"] == results["client"] == results["single player"],
+          f"PKG-020 the same on a server, a client and in single player: {results}")
 
 
 @test

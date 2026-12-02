@@ -162,6 +162,24 @@ def removing_events():
 
 
 @test
+def removing_without_id_or_target():
+    game = new_game()
+    untargeted = game.ev("({g_inputBinding:registerActionEvent('NO_TARGET', nil, function() end, false, true, false, true)})[2]")
+    targeted = game.register("WITH_TARGET", "t1")
+    calls = game.ev("countCalls('removeActionEvent')")
+    check(game.ev("g_inputBinding:removeActionEvent(nil)") == "removed"
+          and game.ev("countCalls('removeActionEvent')") == calls + 1,
+          "HIDE-014 removeActionEvent without an event id: no error, the game's function still runs")
+    calls = game.ev("countCalls('removeActionEventsByTarget')")
+    check(game.ev("g_inputBinding:removeActionEventsByTarget(nil)") == "removed by target"
+          and game.ev("countCalls('removeActionEventsByTarget')") == calls + 1,
+          "HIDE-014 removeActionEventsByTarget without a target: the game's function still runs")
+    check(game.ev(f"F1Toggle.events[{untargeted!r}] ~= nil") and game.ev(f"F1Toggle.newEvents[{untargeted!r}]") is True,
+          "HIDE-014 without a target, an event registered without a target stays tracked")
+    check(game.ev(f"F1Toggle.events[{targeted!r}] ~= nil"), "HIDE-014 without a target, other events stay tracked")
+
+
+@test
 def seen_after_one_frame():
     game = new_game()
     a = game.register("STAYS")
@@ -261,6 +279,14 @@ def changes_applied_again_when_the_menu_closes():
     game.run(f"InputBinding.f1tSetActionEventTextVisibility(g_inputBinding, {eid!r}, true)")
     game.step()
     check(game.visible(eid) is True, "HIDE-024 after it was applied it is not applied again")
+    # a ModMux switch waits for the menu the same way
+    game = new_game(modmux=True)
+    eid = game.seen("LIVE", "Live")
+    game.run("g_gui.visible = true; g_modMux.byId['f1Toggle.LIVE'].set(false)")
+    check(game.ev("F1Toggle.pendingActions.LIVE") is True, "HIDE-024 a ModMux switch also waits for the menu to close")
+    game.run(f"InputBinding.f1tSetActionEventTextVisibility(g_inputBinding, {eid!r}, true); g_gui.visible = false")
+    game.step()
+    check(game.visible(eid) is False, "HIDE-024 the ModMux change is applied again once no menu is open")
 
 
 @test
