@@ -232,11 +232,16 @@ local function updateFocusIds(element)
     end
 end
 
--- A binary option row of the general settings: a container whose elements[1] is the option and elements[2] the title
+-- A binary option row of the general settings: a container whose elements[1] is the option and elements[2] the title.
+-- The row of the first of these options that has one, else the wood harvester auto cut row (already a whole row).
+F1Toggle.ROW_TEMPLATE_OPTIONS = {"checkActiveSuspensionCamera", "checkCameraCollision"}
+
 function F1Toggle.getSettingsRowTemplate(settingsFrame)
-    local option = settingsFrame.checkActiveSuspensionCamera or settingsFrame.checkCameraCollision
-    if option ~= nil and option.parent ~= nil then
-        return option.parent
+    for _, key in ipairs(F1Toggle.ROW_TEMPLATE_OPTIONS) do
+        local option = settingsFrame[key]
+        if option ~= nil and option.parent ~= nil then
+            return option.parent
+        end
     end
     return settingsFrame.checkWoodHarvesterAutoCutBox
 end
@@ -436,6 +441,8 @@ function F1Toggle:consoleShowAll()
     self.hiddenActions = {}
     for _, actionName in ipairs(actionNames) do
         self:applyAction(actionName)
+        -- like the switches: events out of reach while a menu is open get it once the menu closes
+        self.pendingActions[actionName] = true
     end
     self:saveSettings()
     return string.format("Showing all F1 help entries again (%d were hidden)", #actionNames)

@@ -14,9 +14,10 @@ rebuilt each time the page opens.
   ("F1 help entries"), followed by the rows, at the end of the page. A page without a section header gets the rows
   without a header.
 - **PAGE-005** The rows go into the general settings layout, or the game settings layout when there is none, and are
-  copies of the row (the parent element) of the active suspension camera option, or of the camera collision option
-  when the page has no active suspension camera option. When that option is missing or has no parent, the wood
-  harvester auto cut box element itself is copied. Without a layout or anything to copy, no rows are added and a
+  copies of the row (the parent element) of the active suspension camera option, or else of the camera collision
+  option: an option that is missing or has no parent is skipped. When neither gives a row, the wood harvester auto
+  cut row (`checkWoodHarvesterAutoCutBox`, the element that holds that option and its title) is copied. Without a
+  layout or anything to copy, no rows are added and a
   warning is logged once per loaded script (a savegame loads the script anew), pointing to the console commands and
   `modSettings/FS25_F1Toggle/F1Toggle.xml`.
 

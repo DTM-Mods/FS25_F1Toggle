@@ -73,8 +73,12 @@ def show_all_applied_once():
     game.run("g_gui.visible = true")
     game.console("f1tShowAll")
     check(game.visible(eid) is True, "CMD-004 f1tShowAll shows the entry right away, menu open or not")
-    check(game.ev("next(F1Toggle.pendingActions)") is None, "CMD-004 f1tShowAll leaves nothing waiting for the menu")
-    # the owner hides the text behind the hook; closing the menu doesn't apply f1tShowAll again
-    game.run(f"InputBinding.f1tSetActionEventTextVisibility(g_inputBinding, {eid!r}, false); g_gui.visible = false")
+    check(game.ev("F1Toggle.pendingActions.A") is True, "CMD-004 HIDE-024 f1tShowAll waits for the menu to close too")
+    # the event was out of reach while the menu was open (its text is still off): applied again once the menu closes
+    game.run(f"InputBinding.f1tSetActionEventTextVisibility(g_inputBinding, {eid!r}, false)")
     game.step()
-    check(game.visible(eid) is False, "CMD-004 f1tShowAll is not applied again when the menu closes")
+    check(game.visible(eid) is False, "HIDE-024 f1tShowAll waits while the menu stays open")
+    game.run("g_gui.visible = false")
+    game.step()
+    check(game.visible(eid) is True and game.ev("next(F1Toggle.pendingActions)") is None,
+          "CMD-004 HIDE-024 f1tShowAll is applied again at the first update without a menu, then nothing waits")

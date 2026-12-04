@@ -110,16 +110,23 @@ def layout_and_row_to_copy():
              "elements = {newElement({name = 'x'}), newElement({name = 'y', text = 'wrong'})}})}); openPage(frame)")
     check(titles(game) == ["Alpha"] and game.ev("modRows(frame)[1].elements[1].name") == "option",
           "PAGE-005 the active suspension camera comes before the camera collision")
-    # the active suspension camera option without a parent: the wood harvester auto cut box itself, not the
-    # camera collision row
+    # the active suspension camera option without a parent: the camera collision row is tried next
     game = new_game()
     game.seen("A", "Alpha")
     game.run("frame = newSettingsFrame({templateKey = 'checkWoodHarvesterAutoCutBox'}); "
              "frame.checkActiveSuspensionCamera = newElement({name = 'orphan'}); "
-             "frame.checkCameraCollision = newElement({parent = newElement({name = 'other', "
+             "frame.checkCameraCollision = newElement({parent = newElement({name = 'row', "
              "elements = {newElement({name = 'x'}), newElement({name = 'y', text = 'wrong'})}})}); openPage(frame)")
+    check(titles(game) == ["Alpha"] and game.ev("#modRows(frame)") == 1 and game.ev("modRows(frame)[1].elements[1].name") == "x",
+          "PAGE-005 the active suspension camera option without a parent: the camera collision row is copied")
+    # neither option has a parent: the wood harvester auto cut row
+    game = new_game()
+    game.seen("A", "Alpha")
+    game.run("frame = newSettingsFrame({templateKey = 'checkWoodHarvesterAutoCutBox'}); "
+             "frame.checkActiveSuspensionCamera = newElement({name = 'orphan'}); "
+             "frame.checkCameraCollision = newElement({name = 'orphan2'}); openPage(frame)")
     check(titles(game) == ["Alpha"] and game.ev("modRows(frame)[1].elements[1].name") == "option",
-          "PAGE-005 an option without a parent: the wood harvester auto cut box is copied")
+          "PAGE-005 no option with a parent: the wood harvester auto cut row is copied")
     game = new_game()
     game.seen("A", "Alpha")
     game.run("frame = newSettingsFrame({templateKey = 'none'}); frame.checkActiveSuspensionCamera = newElement({name = 'orphan'}); "

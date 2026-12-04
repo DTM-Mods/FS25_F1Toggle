@@ -43,8 +43,8 @@ visibility, and keeps the text of hidden actions invisible; the key itself keeps
 - **HIDE-023** When the mod sets a visibility itself, it skips an event the game no longer has in its event list
   (`g_inputBinding.events`), a missing event id and a game without `g_inputBinding`, without an error. When the
   game keeps no such list, the visibility is set.
-- **HIDE-024** Every hide or show from a settings row (PAGE-013) or a ModMux switch (LIVE-003) is applied again at
-  the first update while no menu is open (the events of the vehicle or player may not be reachable while the menu
-  is open); while a menu stays open it waits, and after it has been applied it is not applied again. `f1tShowAll`
-  is applied only once, right away (CMD-004).
+- **HIDE-024** Every hide or show from a settings row (PAGE-013), a ModMux switch (LIVE-003) or `f1tShowAll`
+  (CMD-004) is applied again at the first update while no menu is open (the events of the vehicle or player may not
+  be reachable while the menu is open); while a menu stays open it waits, and after it has been applied it is not
+  applied again.
 - **HIDE-025** Every hide or show is saved to the settings file at once (see FILE-010).

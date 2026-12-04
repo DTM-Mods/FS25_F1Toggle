@@ -1,5 +1,10 @@
 # Patch notes
 
+## 1.0.0.7
+
+- Fixed: `f1tShowAll` typed while a menu is open showed only the entries the menu could reach; the vehicle and on-foot entries now come back too, once the menu closes (the same as the Shown / Hidden switches).
+- Fixed: when the game's active suspension camera row can't be copied for the "F1 help entries" list, the camera collision row is tried before the last fallback.
+
 ## 1.0.0.6
 
 - With ModMux installed, every F1 help entry listed in the settings is also an instant switch on ModMux's LIVE tab ("F1 box: <entry>", On = shown). It changes the same setting as ESC > Settings > General.
