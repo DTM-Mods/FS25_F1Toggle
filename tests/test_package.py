@@ -69,6 +69,53 @@ def docs_name_what_the_code_uses():
     check(new_game(files=files).ev("F1Toggle.hiddenActions.X") is True, 'PKG-004 hidden="true" in the file hides')
 
 
+def modhub_descriptions():
+    """The three description blocks of the ModHub upload page, by language."""
+    text = (ROOT / "modhub/README.md").read_text(encoding="utf-8")
+    blocks = {}
+    for lang in ("English", "German", "French"):
+        part = text.split(f"## Description {lang}\n```text\n", 1)[1]
+        blocks[lang] = part.split("\n```", 1)[0]
+    return blocks
+
+
+@test
+def descriptions_say_where_the_action_shows():
+    hub = modhub_descriptions()
+    docs = {"description/en": (MODDESC.findtext("description/en"), "tooltip names its action"),
+            "description/de": (MODDESC.findtext("description/de"), "Tooltip jedes Eintrags nennt die zugehörige Aktion"),
+            "modhub English": (hub["English"], "tooltip names its action"),
+            "modhub German": (hub["German"], "Tooltip jedes Eintrags nennt die zugehörige Aktion"),
+            "modhub French": (hub["French"], "l'infobulle de chaque entrée indique son action")}
+    for name, (text, needed) in docs.items():
+        check(needed in text, f"PKG-007 {name} says the tooltip names the action")
+        for wrong in ("next to it", "mit der zugehörigen Aktion.", "à côté"):
+            check(wrong not in text, f"PKG-007 {name} doesn't say the action is next to the name ({wrong})")
+    # the code: the row's title is the label alone, the action name only in its tooltip
+    game = new_game()
+    game.seen("SOME_ACTION", "Some label")
+    game.run("frame = newSettingsFrame(); openPage(frame)")
+    row = list(game.ev("modRows(frame)").values())[0]
+    check(row.elements[2].text == "Some label" and "SOME_ACTION" in row.elements[1].elements[1].text,
+          "PKG-007 the row shows the label; the action name is in the tooltip")
+
+
+@test
+def versions_and_patch_notes_agree():
+    version = MODDESC.findtext("version")
+    hub = (ROOT / "modhub/README.md").read_text(encoding="utf-8")
+    spaced = " ".join(f"`{n}`" for n in version.split("."))
+    check(f"| Version | {spaced} |" in hub, f"PKG-008 modhub/README.md gives the modDesc version {version}")
+    for lang in ("en", "de"):
+        check(f"Changelog {version}:" in MODDESC.findtext(f"description/{lang}"),
+              f"PKG-008 the {lang} description has a changelog for {version}")
+    notes = (ROOT / "PATCH_NOTES.md").read_text(encoding="utf-8")
+    check(f"\n## {version}\n" in notes, f"PKG-008 PATCH_NOTES.md has a section for {version}")
+    readme = (ROOT / "README.md").read_text(encoding="utf-8")
+    check("[PATCH_NOTES.md](PATCH_NOTES.md)" in readme and "\n### 1.0.0." not in readme,
+          "PKG-008 the README points to PATCH_NOTES.md and keeps no patch notes of its own")
+
+
 @test
 def loading_the_script():
     files = Files()

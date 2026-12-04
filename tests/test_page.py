@@ -148,13 +148,15 @@ def layout_and_row_to_copy():
         warning = game.logged("Could not find the general settings layout")
         check(warning is not None and warning.startswith("Warning: [FS25_F1Toggle]")
               and "modSettings/FS25_F1Toggle/F1Toggle.xml" in warning
-              and "console commands" in warning, f"PAGE-005 {opts}: the warning names the console commands and the file: {warning}")
-        check(game.ev("countLogged('Could not find the general settings layout')") == 1, f"PAGE-005 {opts}: warned once")
-        # the next savegame loads the script anew: warned once more
+              and "console commands" in warning, f"PAGE-006 {opts}: the warning names the console commands and the file: {warning}")
+        check(game.ev("countLogged('Could not find the general settings layout')") == 1,
+              f"PAGE-006 {opts}: warned once, not again on the next open")
+        # the next savegame loads the script anew: still the same game session, no second warning
         reload_script(game)
+        game.load_map()
         game.run("openPage(frame); openPage(frame)")
-        check(game.ev("countLogged('Could not find the general settings layout')") == 2,
-              f"PAGE-005 {opts}: warned once per loaded script")
+        check(game.ev("countLogged('Could not find the general settings layout')") == 1,
+              f"PAGE-006 {opts}: warned once per game session, also after another savegame loaded the script")
 
 
 @test

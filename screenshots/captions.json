@@ -11,7 +11,7 @@
   },
   "4.jpg": {
     "title": "Game and mod keys alike",
-    "text": "One switch per entry, sorted by name, with the action shown next to it.",
+    "text": "One switch per entry, sorted by name; its tooltip names the action.",
     "at": "bottom"
   }
 }

@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="utf-8" standalone="no"?>
 <modDesc descVersion="116" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="https://validation.gdn.giants-software.com/xml/fs25/modDesc.xsd">
     <author>DTM Mods, Fennell</author>
-    <version>1.0.0.7</version>
+    <version>1.0.0.8</version>
     <title>
         <en>F1 Toggle</en>
     </title>
@@ -10,13 +10,18 @@
 Hotkeys: none, the mod adds no keys. Open ESC > Settings > General and scroll to "F1 help entries": every entry has its own Shown / Hidden switch.
 GitHub: https://github.com/DTM-Mods/FS25_F1Toggle
 
-Every key hint seen this session is listed under "F1 help entries", from the base game and from mods like AutoDrive and Courseplay, sorted by name with its action next to it. Set an entry to Hidden and it is gone from the F1 box. The key itself still works.
+Every key hint seen this session is listed under "F1 help entries", from the base game and from mods like AutoDrive and Courseplay, sorted by name; each entry's tooltip names its action. Set an entry to Hidden and it is gone from the F1 box. The key itself still works.
 
 Your choices are kept for all savegames in modSettings/FS25_F1Toggle/F1Toggle.xml. That file also lists every entry seen so far, so you can set hidden="true" there too.
 
 Console: f1tList lists the entries, f1tShowAll shows everything again.
 
 Works in single player and multiplayer.
+
+Changelog 1.0.0.8:
+- Fixed: a hidden entry of a mod that isn't loaded now keeps the name saved for it instead of showing its internal action name.
+- The warning about a settings page the mod can't extend is logged once per game, not again for every savegame.
+- The description now says where the action name shows: in each entry's tooltip.
 
 Changelog 1.0.0.7:
 - Fixed: f1tShowAll used while a menu is open also brings back the vehicle and on-foot entries once the menu closes.
@@ -28,13 +33,18 @@ Changelog 1.0.0.6:
 Tastenkombinationen: keine, der Mod fügt keine Tasten hinzu. ESC > Einstellungen > Allgemein öffnen und zu "F1-Hilfe Einträge" scrollen: Jeder Eintrag hat einen eigenen Schalter Angezeigt / Ausgeblendet.
 GitHub: https://github.com/DTM-Mods/FS25_F1Toggle
 
-Unter "F1-Hilfe Einträge" steht jeder Tastenhinweis dieser Sitzung, aus dem Grundspiel und aus Mods wie AutoDrive und Courseplay, nach Namen sortiert und mit der zugehörigen Aktion. Ein Eintrag auf Ausgeblendet verschwindet aus der F1-Hilfe. Die Taste selbst funktioniert weiter.
+Unter "F1-Hilfe Einträge" steht jeder Tastenhinweis dieser Sitzung, aus dem Grundspiel und aus Mods wie AutoDrive und Courseplay, nach Namen sortiert; der Tooltip jedes Eintrags nennt die zugehörige Aktion. Ein Eintrag auf Ausgeblendet verschwindet aus der F1-Hilfe. Die Taste selbst funktioniert weiter.
 
 Die Auswahl gilt für alle Spielstände und steht in modSettings/FS25_F1Toggle/F1Toggle.xml. Die Datei listet auch jeden bisher gesehenen Eintrag, dort geht auch hidden="true".
 
 Konsole: f1tList listet die Einträge, f1tShowAll zeigt wieder alles an.
 
 Funktioniert im Einzel- und Mehrspielermodus.
+
+Changelog 1.0.0.8:
+- Behoben: Ein ausgeblendeter Eintrag eines Mods, der nicht geladen ist, behält seinen gespeicherten Namen, statt den internen Aktionsnamen zu zeigen.
+- Die Warnung zu einer Einstellungsseite, die der Mod nicht erweitern kann, steht nur noch einmal pro Spiel im Log, nicht bei jedem Spielstand neu.
+- Die Beschreibung sagt jetzt, wo der Aktionsname steht: im Tooltip jedes Eintrags.
 
 Changelog 1.0.0.7:
 - Behoben: f1tShowAll bei offenem Menü holt auch die Einträge im Fahrzeug und zu Fuß zurück, sobald das Menü geschlossen ist.

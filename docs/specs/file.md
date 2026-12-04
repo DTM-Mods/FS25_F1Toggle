@@ -17,7 +17,7 @@ every entry seen so far, so it can be edited by hand.
   leaving a savegame. The folders `modSettings/` and `modSettings/FS25_F1Toggle/` are created first.
 - **FILE-011** The file has the root `f1Toggle` with `version="1"` and one `action` element per action that was in
   the file already, was shown this session or is hidden, sorted by action name. Each has `name`, `text` (the label
-  set this session, else the text read from the file, else the label of LIST-010; whitespace runs become one space)
+  set this session, else the text read from the file, else the label of LIST-012; whitespace runs become one space)
   and `hidden` (`true` or `false`).
 - **FILE-012** When the file can't be created, a warning `[FS25_F1Toggle] Could not save <path>` is logged and
   nothing is written.

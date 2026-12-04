@@ -17,9 +17,10 @@ rebuilt each time the page opens.
   copies of the row (the parent element) of the active suspension camera option, or else of the camera collision
   option: an option that is missing or has no parent is skipped. When neither gives a row, the wood harvester auto
   cut row (`checkWoodHarvesterAutoCutBox`, the element that holds that option and its title) is copied. Without a
-  layout or anything to copy, no rows are added and a
-  warning is logged once per loaded script (a savegame loads the script anew), pointing to the console commands and
-  `modSettings/FS25_F1Toggle/F1Toggle.xml`.
+  layout or anything to copy, no rows are added and a warning is logged (PAGE-006).
+- **PAGE-006** The warning for a page without a layout or a row to copy points to the console commands and
+  `modSettings/FS25_F1Toggle/F1Toggle.xml`, and is logged once per game session: opening the page again, and
+  another savegame loading the script anew, don't log it again.
 
 ## Rows
 - **PAGE-010** There is one row per entry, in list order (LIST-002). The row's title is the entry's label, its

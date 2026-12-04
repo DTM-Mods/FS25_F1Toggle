@@ -19,6 +19,13 @@ and how it behaves in multiplayer.
   action event. The English and German descriptions open in the ModHub layout: a `Description:` line
   (`Beschreibung:`), a `Hotkeys:` line saying there are none (`Tastenkombinationen: keine`) and the GitHub link.
 
+- **PKG-007** The English and German descriptions and the ModHub descriptions say the entries are sorted by name and
+  that each row's tooltip names its action; none says the action is shown next to the name (the row shows only the
+  label, PAGE-010).
+- **PKG-008** The ModHub upload page (`modhub/README.md`) gives the modDesc version, the English and German
+  descriptions in modDesc hold a changelog for that version, `PATCH_NOTES.md` has a section for it, and the
+  README points to `PATCH_NOTES.md` instead of keeping its own patch notes.
+
 ## Loading and leaving
 - **PKG-010** Loading the script installs the hooks (HIDE-001, PAGE-001), reads the settings file (FILE-001) and
   registers the mod's event listener.

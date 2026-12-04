@@ -51,28 +51,40 @@ def label_sources():
         PLAIN = {displayName = 'Plain name'},
         EMPTY = {displayNamePositive = '', displayName = ''},
         NOTABLE = 'x'}""")
-    check(game.ev("F1Toggle:getActionLabel('POS')") == "Positive name", "LIST-010 displayNamePositive comes first")
-    check(game.ev("F1Toggle:getActionLabel('PLAIN')") == "Plain name", "LIST-010 else displayName")
-    check(game.ev("F1Toggle:getActionLabel('EMPTY')") == "EMPTY", "LIST-010 empty names fall back to the action name")
-    check(game.ev("F1Toggle:getActionLabel('NOTABLE')") == "NOTABLE", "LIST-010 an input action that is no table: the action name")
-    check(game.ev("F1Toggle:getActionLabel('UNKNOWN')") == "UNKNOWN", "LIST-010 no input action: the action name")
+    check(game.ev("F1Toggle:getActionLabel('POS')") == "Positive name", "LIST-012 displayNamePositive comes first")
+    check(game.ev("F1Toggle:getActionLabel('PLAIN')") == "Plain name", "LIST-012 else displayName")
+    check(game.ev("F1Toggle:getActionLabel('EMPTY')") == "EMPTY", "LIST-012 empty names fall back to the action name")
+    check(game.ev("F1Toggle:getActionLabel('NOTABLE')") == "NOTABLE", "LIST-012 an input action that is no table: the action name")
+    check(game.ev("F1Toggle:getActionLabel('UNKNOWN')") == "UNKNOWN", "LIST-012 no input action: the action name")
     eid = game.register("POS")
     game.run(f"g_inputBinding:setActionEventText({eid!r}, 'Owner text')")
-    check(game.ev("F1Toggle:getActionLabel('POS')") == "Owner text", "LIST-010 the owner's text comes before the game's name")
+    check(game.ev("F1Toggle:getActionLabel('POS')") == "Owner text", "LIST-012 the owner's text comes before the game's name")
     # a game without getActionByName: the nameActions table
     game.run("g_inputBinding.getActionByName = false")
-    check(game.ev("F1Toggle:getActionLabel('PLAIN')") == "Plain name", "LIST-010 without getActionByName, nameActions is used")
+    check(game.ev("F1Toggle:getActionLabel('PLAIN')") == "Plain name", "LIST-012 without getActionByName, nameActions is used")
     game.run("g_inputBinding.getActionByName = function(self, name) return {displayName = 'By function'} end")
-    check(game.ev("F1Toggle:getActionLabel('PLAIN')") == "By function", "LIST-010 getActionByName is used when the game has it")
+    check(game.ev("F1Toggle:getActionLabel('PLAIN')") == "By function", "LIST-012 getActionByName is used when the game has it")
     game.run("g_inputBinding.getActionByName = false; g_inputBinding.nameActions = nil")
-    check(game.ev("F1Toggle:getActionLabel('PLAIN')") == "PLAIN", "LIST-010 neither lookup: the action name")
+    check(game.ev("F1Toggle:getActionLabel('PLAIN')") == "PLAIN", "LIST-012 neither lookup: the action name")
     game.run("local b = g_inputBinding; g_inputBinding = nil; NOBIND = F1Toggle:getActionLabel('PLAIN'); g_inputBinding = b")
-    check(game.ev("NOBIND") == "PLAIN", "LIST-010 no g_inputBinding: the action name")
-    # the text from the settings file is not the list's label
+    check(game.ev("NOBIND") == "PLAIN", "LIST-012 no g_inputBinding: the action name")
+    # the text from the settings file: after the owner's text and the game's name, before the action name
     files = Files()
-    files.vfs[SETTINGS_PATH] = '<f1Toggle version="1"><action name="FILED" text="From the file" hidden="true"/></f1Toggle>'
+    files.vfs[SETTINGS_PATH] = ('<f1Toggle version="1"><action name="FILED" text="From  the\tfile" hidden="true"/>'
+                                '<action name="KNOWN" text="Old file text" hidden="true"/>'
+                                '<action name="OWNED" text="Old owner text" hidden="false"/>'
+                                '<action name="BLANK" text="" hidden="true"/></f1Toggle>')
     game = new_game(files=files)
-    check(game.ev("F1Toggle:getActionLabel('FILED')") == "FILED", "LIST-010 the file's text is not used for the list")
+    game.run("g_inputBinding.nameActions = {KNOWN = {displayName = 'Game name'}}")
+    check(game.ev("F1Toggle:getActionLabel('FILED')") == "From the file",
+          "LIST-012 an action the game doesn't know: the text from the settings file")
+    check(game.ev("F1Toggle:getActionLabel('KNOWN')") == "Game name", "LIST-012 the game's name comes before the file's text")
+    eid = game.register("OWNED")
+    game.run(f"g_inputBinding:setActionEventText({eid!r}, 'New owner text')")
+    check(game.ev("F1Toggle:getActionLabel('OWNED')") == "New owner text", "LIST-012 the owner's text comes before the file's text")
+    check(game.ev("F1Toggle:getActionLabel('BLANK')") == "BLANK", "LIST-012 an empty text in the file: the action name")
+    check(game.listed() == ["BLANK", "FILED", "KNOWN"], f"LIST-012 the file's text sorts the hidden entry: {game.listed()}")
+    check("From the file" in game.ev("F1Toggle:consoleList()"), "LIST-012 f1tList shows the file's text")
 
 
 @test

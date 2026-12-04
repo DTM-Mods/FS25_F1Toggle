@@ -170,10 +170,15 @@ function F1Toggle.getInputActionDisplayName(actionName)
     return nil
 end
 
+-- The owner's text from this session, else the game's name for the action, else the text kept in the settings file
+-- (an action the game doesn't know this session, e.g. of a mod that isn't loaded), else the action name
 function F1Toggle:getActionLabel(actionName)
     local action = self.actions[actionName]
-    local label = (action ~= nil and action.label) or F1Toggle.getInputActionDisplayName(actionName) or actionName
-    return (tostring(label):gsub("%s+", " "))
+    local label = (action ~= nil and action.label) or F1Toggle.getInputActionDisplayName(actionName)
+    if label == nil and action ~= nil and type(action.savedLabel) == "string" and action.savedLabel ~= "" then
+        label = action.savedLabel
+    end
+    return (tostring(label or actionName):gsub("%s+", " "))
 end
 
 -- The actions listed in the settings: the ones seen in the F1 box this session and the hidden ones, by label
@@ -268,10 +273,11 @@ function F1Toggle:buildSettingsRows(settingsFrame)
     local layout = settingsFrame.generalSettingsLayout or settingsFrame.gameSettingsLayout
     local template = F1Toggle.getSettingsRowTemplate(settingsFrame)
     if layout == nil or template == nil then
-        if not self.warnedMissingSettings then
+        -- once per game session: the flag sits on the game's class, which outlives a savegame reloading the script
+        if not InGameMenuSettingsFrame.f1tWarnedMissingSettings then
             Logging.warning("[%s] Could not find the general settings layout or a toggle row to copy; the settings list is unavailable. Use the console commands or edit modSettings/%s/%s.",
                 self.MOD_NAME, self.MOD_NAME, self.SETTINGS_FILENAME)
-            self.warnedMissingSettings = true
+            InGameMenuSettingsFrame.f1tWarnedMissingSettings = true
         end
         return
     end
